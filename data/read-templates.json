@@ -1,0 +1,137 @@
+[
+  {
+    "id": "bd-icecream-weekday-brand",
+    "pattern": "brand_dominance",
+    "toneCategory": "ice_cream",
+    "minOrders": 2,
+    "windowDays": 14,
+    "confidenceFloor": 0.6,
+    "copy": "You're a {{weekday}}-night {{brand}} kind of human."
+  },
+  {
+    "id": "bd-icecream-count",
+    "pattern": "brand_dominance",
+    "toneCategory": "ice_cream",
+    "minOrders": 3,
+    "windowDays": 14,
+    "confidenceFloor": 0.7,
+    "copy": "{{count}} {{brand}}s in two weeks. The pattern is you."
+  },
+  {
+    "id": "bd-biscuit-time",
+    "pattern": "brand_dominance",
+    "toneCategory": "biscuit",
+    "minOrders": 2,
+    "windowDays": 14,
+    "confidenceFloor": 0.55,
+    "copy": "Mostly {{brand}}, mostly {{time_band}}. We see you."
+  },
+  {
+    "id": "bd-chocolate-month",
+    "pattern": "brand_dominance",
+    "toneCategory": "chocolate",
+    "minOrders": 2,
+    "windowDays": 30,
+    "confidenceFloor": 0.6,
+    "copy": "Your month is shaping up {{brand}}-heavy. Sundays especially."
+  },
+  {
+    "id": "bd-chip-evening",
+    "pattern": "brand_dominance",
+    "toneCategory": "chip",
+    "minOrders": 2,
+    "windowDays": 14,
+    "confidenceFloor": 0.55,
+    "copy": "{{brand}} is a recurring guest in your evenings."
+  },
+  {
+    "id": "wk-week-count",
+    "pattern": "weekday",
+    "toneCategory": "any",
+    "minOrders": 2,
+    "windowDays": 21,
+    "confidenceFloor": 0.6,
+    "copy": "Your week is {{count}} {{category_plural}}, all on {{weekday}}s."
+  },
+  {
+    "id": "wk-rhythm",
+    "pattern": "weekday",
+    "toneCategory": "any",
+    "minOrders": 2,
+    "windowDays": 21,
+    "confidenceFloor": 0.6,
+    "copy": "You're a {{weekday}} person, and {{weekday}} is for {{category}}."
+  },
+  {
+    "id": "wk-ritual-brand",
+    "pattern": "weekday",
+    "toneCategory": "any",
+    "minOrders": 2,
+    "windowDays": 21,
+    "confidenceFloor": 0.65,
+    "copy": "{{weekday}} night ritual: {{brand_top}}. Logged."
+  },
+  {
+    "id": "wk-three-in-row",
+    "pattern": "weekday",
+    "toneCategory": "any",
+    "minOrders": 3,
+    "windowDays": 28,
+    "confidenceFloor": 0.7,
+    "copy": "Three {{weekday}}s in a row. We noticed."
+  },
+  {
+    "id": "tb-when",
+    "pattern": "time_band",
+    "toneCategory": "any",
+    "minOrders": 3,
+    "windowDays": 21,
+    "confidenceFloor": 0.6,
+    "copy": "{{time_band}} is when {{category}} happens. Every time."
+  },
+  {
+    "id": "tb-late-brand",
+    "pattern": "time_band",
+    "toneCategory": "any",
+    "minOrders": 2,
+    "windowDays": 14,
+    "confidenceFloor": 0.65,
+    "copy": "Past 11 PM, {{brand_top}} shows up. That's a pattern, not a coincidence."
+  },
+  {
+    "id": "tb-shape",
+    "pattern": "time_band",
+    "toneCategory": "any",
+    "minOrders": 3,
+    "windowDays": 21,
+    "confidenceFloor": 0.7,
+    "copy": "Your evenings have a shape: {{brand_top}}, after {{time_band}}."
+  },
+  {
+    "id": "cc-week-mix",
+    "pattern": "cross_category",
+    "toneCategory": "cross",
+    "minOrders": 4,
+    "windowDays": 7,
+    "confidenceFloor": 0.7,
+    "copy": "Your week is {{count_a}} {{cat_a_plural}} and {{count_b}} {{cat_b_plural}}. All after {{time_band}}."
+  },
+  {
+    "id": "cc-rotation",
+    "pattern": "cross_category",
+    "toneCategory": "cross",
+    "minOrders": 3,
+    "windowDays": 14,
+    "confidenceFloor": 0.65,
+    "copy": "Two categories, one rhythm: {{cat_a}} and {{cat_b}} on rotation."
+  },
+  {
+    "id": "cc-summer-survival",
+    "pattern": "cross_category",
+    "toneCategory": "cross",
+    "minOrders": 4,
+    "windowDays": 30,
+    "confidenceFloor": 0.75,
+    "copy": "Summer survival kit: {{count_a}} {{brand_a}}, {{count_b}} {{brand_b}}. May, you're set."
+  }
+]
