@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Your Run — Zepto Buildathon Prototype
 
-## Getting Started
+A clickable demo of **Your Run** — the in-app cross-order accumulator mechanic from the Zepto "Scream for Ice Cream" buildathon. Built solo by Geetha Poosarla, 2026-05-25.
 
-First, run the development server:
+> **What it is**: a home-tile mechanic that builds a private identity artifact from impulse orders, then offers a shareable Card. Mechanic spec lives in `../PRD.md`; voice rules in `../Brand.md`; demo flows in `../UserFlows.md`.
+
+---
+
+## Stack
+
+Next.js 16 (App Router, Server Actions) · React 19 · Tailwind v4 · Supabase free tier · pnpm · Vercel-deployable.
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
+# open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_DEMO_USER_ID`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## First-time setup (3 steps)
 
-## Learn More
+### 1. Run the schema in Supabase
 
-To learn more about Next.js, take a look at the following resources:
+Open Supabase dashboard → SQL Editor → New query → paste the entire contents of `supabase/schema.sql` → Run.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Creates `users`, `orders`, `read_history` tables with RLS, seeds 3 demo orders so the tile lands hot on first load.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Verify locally
 
-## Deploy on Vercel
+```bash
+pnpm dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open http://localhost:3000. You should see:
+- Run tile with 3 stamps (2 purple = ice cream, 1 yellow = biscuit)
+- A Read line like *"You're a Wednesday-night Magnum kind of human."*
+- "Share Your Run" button
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. Deploy to Vercel
+
+**GitHub + Vercel UI (recommended):**
+
+```bash
+gh repo create zepto-yourun --private --source=. --remote=origin --push
+```
+
+Then vercel.com/new → import `zepto-yourun` → add the three `NEXT_PUBLIC_*` env vars → Deploy.
+
+**Vercel CLI (no GitHub):**
+
+```bash
+pnpm dlx vercel
+```
+
+Follow prompts. Add env vars when asked or via the dashboard after.
+
+---
+
+## Demo path (for buildathon judging)
+
+1. Land on `/` → Run tile shows seeded entries + Read
+2. Tap **Simulate an impulse order** → pick a SKU + time → ADD → tile updates
+3. Repeat 2–3 times → Read crystallises into a new line
+4. Tap **Share Your Run** → see Card preview (9:16 or 1:1) → Download PNG
+5. Open `/settings` → Pause or Reset Run → privacy controls visible
+
+## Architecture
+
+```
+USER (browser)
+    │
+    ▼
+Next.js 16 App Router (Vercel)
+    ├── /                Mock Zepto home + RunTile + Simulator
+    ├── /settings        Pause / Reset / "what we don't do"
+    └── Server Actions   app/actions/orders.ts
+            │
+            ▼
+        Supabase (free tier)
+        ├── users          single demo user
+        ├── orders         seeded + simulated
+        └── read_history   audit log
+```
+
+- **Read engine**: `lib/read-engine.ts` — rule-based, 15 templates in `data/read-templates.json`, no LLM
+- **Card export**: `html-to-image` client-side PNG render
+- **Privacy surface**: First-Read modal + share-confirmation modal + Settings opt-out
+
+## What this is NOT
+
+- Not a real Zepto build — no proprietary assets, mock home chrome
+- No payments, no email, no push notifications, no streaks (per PRD §12 + §15 design floor)
+- Not legally reviewed for DPDP — privacy surface is demonstrated, not audited
+- Not multi-user — single demo user (`00000000-0000-0000-0000-000000000001`)
+
+---
+
+## Source documents (parent folder)
+
+- `../PRD.md` — what to build + success metrics
+- `../Brand.md` — palette, voice, "what this brand is NOT"
+- `../UserFlows.md` — Riya + Hostel Group demo paths
+- `../IMPLEMENTATION_GUIDE.md` — full build spec
+- `../Discovery.md` — problem framing
