@@ -1,78 +1,81 @@
 "use client";
 
 import * as React from "react";
-import { Pause, RotateCcw, Play } from "lucide-react";
+import { RotateCcw, Clock, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { resetRunAction } from "@/app/actions/orders";
 
-const PAUSE_KEY = "zepto-yourun-paused";
+const DEV_OVERRIDE_KEY = "zepto-magic-moment-dev-override";
 
 export function SettingsControls() {
-  const [paused, setPaused] = React.useState(false);
   const [resetting, setResetting] = React.useState(false);
   const [confirmingReset, setConfirmingReset] = React.useState(false);
+  const [devOverride, setDevOverride] = React.useState(false);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
-    setPaused(window.localStorage.getItem(PAUSE_KEY) === "1");
+    setDevOverride(
+      window.localStorage.getItem(DEV_OVERRIDE_KEY) === "1"
+    );
   }, []);
 
-  const togglePause = () => {
-    const next = !paused;
-    setPaused(next);
+  const toggleDevOverride = () => {
+    const next = !devOverride;
+    setDevOverride(next);
     if (typeof window !== "undefined") {
       if (next) {
-        window.localStorage.setItem(PAUSE_KEY, "1");
+        window.localStorage.setItem(DEV_OVERRIDE_KEY, "1");
       } else {
-        window.localStorage.removeItem(PAUSE_KEY);
+        window.localStorage.removeItem(DEV_OVERRIDE_KEY);
       }
     }
   };
 
-  const handleReset = async () => {
+  const handleReset = () => {
     if (!confirmingReset) {
       setConfirmingReset(true);
       return;
     }
     setResetting(true);
-    try {
-      await resetRunAction();
-      if (typeof window !== "undefined") {
-        window.localStorage.removeItem("zepto-yourun-first-read-shown");
-        window.localStorage.removeItem("zepto-yourun-first-share-shown");
-      }
-      setConfirmingReset(false);
-    } finally {
-      setResetting(false);
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem("zepto-magic-moment-result");
+      window.localStorage.removeItem("zepto-magic-moment-mic-shown");
+      window.localStorage.removeItem(DEV_OVERRIDE_KEY);
     }
+    setConfirmingReset(false);
+    setResetting(false);
+    setDevOverride(false);
   };
 
   return (
     <div className="rounded-card border border-zepto-border bg-white divide-y divide-zepto-border">
+      {/* Dev override toggle */}
       <button
         type="button"
-        onClick={togglePause}
+        onClick={toggleDevOverride}
         className="w-full flex items-center justify-between p-4 text-left hover:bg-zepto-surface transition"
       >
         <div className="flex items-center gap-3">
-          {paused ? (
-            <Play size={18} className="text-zepto-accent" />
+          {devOverride ? (
+            <Zap size={18} className="text-zepto-warning" />
           ) : (
-            <Pause size={18} className="text-zepto-text-sec" />
+            <Clock size={18} className="text-zepto-text-sec" />
           )}
           <div>
             <p className="text-sm font-medium text-zepto-text">
-              {paused ? "Resume Your Run" : "Pause Your Run"}
+              {devOverride
+                ? "Time window override ON"
+                : "Skip time window check"}
             </p>
             <p className="text-xs text-zepto-text-sec">
-              {paused
-                ? "Your Run is currently paused. Resume to start adding again."
-                : "Stop adding entries. Existing Run stays where it is."}
+              {devOverride
+                ? "Challenge available anytime. Tap to restore 9 PM - 2 AM limit."
+                : "Enable to test the challenge outside 9 PM - 2 AM."}
             </p>
           </div>
         </div>
       </button>
 
+      {/* Reset */}
       <button
         type="button"
         onClick={handleReset}
@@ -83,12 +86,14 @@ export function SettingsControls() {
           <RotateCcw size={18} className="text-zepto-danger" />
           <div>
             <p className="text-sm font-medium text-zepto-text">
-              {confirmingReset ? "Tap again to confirm reset" : "Reset Your Run"}
+              {confirmingReset
+                ? "Tap again to confirm reset"
+                : "Reset Magic Moment"}
             </p>
             <p className="text-xs text-zepto-text-sec">
               {confirmingReset
-                ? "This deletes all entries. Cannot be undone."
-                : "Start over from scratch."}
+                ? "This clears your challenge history. Cannot be undone."
+                : "Clear all challenge data and start fresh."}
             </p>
           </div>
         </div>

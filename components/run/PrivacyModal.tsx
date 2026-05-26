@@ -3,7 +3,7 @@
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-type Variant = "first-read" | "share-confirm";
+type Variant = "first-read" | "share-confirm" | "mic-permission";
 
 type PrivacyModalProps = {
   open: boolean;
@@ -18,14 +18,20 @@ const COPY: Record<
 > = {
   "first-read": {
     title: "You made this.",
-    body: "Your Run is generated from your Zepto order history. Only you see it. Nothing is shared until you choose to share.",
+    body: "Your Magic Moment is generated from your Zepto order history. Only you see it. Nothing is shared until you choose to share.",
     primary: "Got it",
   },
   "share-confirm": {
-    title: "Share Your Run?",
-    body: "This Card shows your order pattern. Anyone you share it with will see what is on it.",
+    title: "Share Your Magic Moment?",
+    body: "This card shows your challenge result. Anyone you share it with will see what is on it.",
     primary: "Generate Card",
     secondary: "Cancel",
+  },
+  "mic-permission": {
+    title: "We need your microphone",
+    body: "Magic Moment listens for sustained sound to measure your challenge. No audio is recorded or stored. The microphone is released as soon as you stop.",
+    primary: "Allow microphone",
+    secondary: "Not now",
   },
 };
 

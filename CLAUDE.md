@@ -1,90 +1,115 @@
-@AGENTS.md
+# CLAUDE.md
 
-# Zepto Your Run — Project CLAUDE.md
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Identity
 
-Buildathon prototype of **Your Run** — Zepto's in-app cross-order accumulator mechanic. Built solo by Geetha Poosarla for the Zepto "Scream for Ice Cream" buildathon submission.
+Buildathon prototype of **Magic Moment** — Zepto's in-app voice challenge mechanic. Users say their favorite letter as long as they can (9 PM–2 AM) to earn tiered discounts (₹20/₹40/₹100). Built solo by Geetha Poosarla for the Zepto "Scream for Ice Cream" buildathon.
 
-Inputs / sources of truth at `/Users/geethasalem/Documents/Zepto/`:
-- `PRD.md` — what to build, P0 / v1.5 split, success metrics
-- `Brand.md` — visual tokens, voice rules, "what this brand is NOT"
-- `UserFlows.md` — Riya (LN-1 ∩ P1) + Hostel Group (LN-3) demo paths
-- `IMPLEMENTATION_GUIDE.md` — build steps + file structure
-- `Discovery.md` — full problem framing
+Single demo user, no auth (localStorage phone gate). Not a real Zepto build — no proprietary assets.
 
-**Deadline**: 11:00 PM tonight (2026-05-25).
+Source documents live in the parent directory (`../`): `PRD1.md`, `Plan1.md`, `UserFlows1.md`, `Grill-Me-Findings.md`, `Brand.md`, `Discovery.md`.
+
+## Commands
+
+```bash
+pnpm dev          # Start dev server at http://localhost:3000
+pnpm build        # Production build (type-checks + compiles)
+pnpm start        # Serve production build
+```
+
+No test runner, linter, or formatter is configured.
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Framework | **Next.js 16** (App Router, Server Actions) — see AGENTS.md, has breaking changes from older versions |
-| Runtime | React 19 |
-| Language | TypeScript |
-| Styling | Tailwind v4 (CSS-based `@theme` in `app/globals.css`) |
-| DB | Supabase free tier (Postgres + RLS) |
-| UI primitives | shadcn-equivalent components (manually inlined, no CLI) |
-| Card export | `html-to-image` |
-| Icons | `lucide-react` |
-| Package manager | pnpm |
-| Deploy | Vercel hobby (auto-deploy on `git push`) |
+Next.js 16 (App Router) / React 19 / TypeScript / Tailwind v4 (CSS-based `@theme`) / pnpm / Vercel deploy.
 
-## Critical: Next.js 16 Reality
+**Next.js 16 is newer than most training data.** Before writing Server Actions, route handlers, middleware, or anything using `next/*` imports — consult `node_modules/next/dist/docs/` or the AGENTS.md warning. Do NOT assume Next.js 14/15 patterns transfer.
 
-Per AGENTS.md: APIs, conventions, file structure may differ from training data. Before writing Server Actions, route handlers, middleware, or anything using `next/*` imports — consult `node_modules/next/dist/docs/` for the actual current API. Do NOT assume Next.js 14/15 patterns transfer cleanly.
+## Architecture
 
-## Build Philosophy (project overrides)
+### Data flow
 
-- **Speed over polish** until 11 PM ships. Iterate after.
-- **No real Zepto wordmark or proprietary assets** — buildathon-safe (avoids IP issues).
-- **Auto-commit per task** (user-approved at session start).
-- **No payments, no email, no push, no streak** — per PRD §12 + §15 design floor.
-- **localStorage fallback OK** at demo time if Supabase is slow.
+```
+Browser → Static Server Component (app/page.tsx)
+            → renders MockHomeFrame > CategoryGrid + PromoBanner + RunTile
 
-## Voice Rules (from Brand.md — load-bearing)
+User taps START CHALLENGE → RunTile (client)
+            → PrivacyModal (mic-permission, first time only)
+            → ChallengeScreen mounts
+            → useAudioDetector hook: getUserMedia → AudioContext → AnalyserNode
+            → requestAnimationFrame loop → amplitude detection → timer
+            → User taps STOP → result computed → discount tier matched
+            → Result saved to localStorage
+            → RunTile shows results + "SHARE YOUR MAGIC MOMENT"
+            → ShareCard generates PNG via html-to-image
+```
+
+**Entirely client-side.** No server actions, no database queries, no API calls. All state in React + localStorage.
+
+### Component layers
+
+- `components/zepto/MockHomeFrame` — fake Zepto app chrome (header, search bar, categories, footer). Wraps all pages via LoginGate.
+- `components/zepto/LoginGate` — phone number gate (localStorage flag).
+- `components/zepto/CategoryGrid` — scrollable category tiles with product images.
+- `components/zepto/PromoBanner` — promotional section.
+- `components/run/RunTile` — Magic Moment entry tile + results display + ShareCard integration.
+- `components/run/ChallengeScreen` — orchestrator: letter picker → countdown → recording → results.
+- `components/run/AudioVisualizer` — 32-bar real-time frequency visualization.
+- `components/run/TierProgress` — progress bar with tier milestones + timer.
+- `components/run/LetterPicker` — horizontal A-Z letter selector.
+- `components/run/ShareCard` — PNG export via `html-to-image` (9:16 + 1:1 aspects).
+- `components/run/PrivacyModal` — mic-permission + share-confirm modals.
+- `components/run/Sparkles` — decorative SVG elements.
+- `components/ui/` — inlined shadcn-equivalent primitives (Button, Dialog, Card).
+
+### Audio engine (`lib/use-audio-detector.ts`)
+
+Custom React hook wrapping Web Audio API. `getUserMedia` → `AudioContext` → `AnalyserNode` (fftSize: 256). Amplitude detection with 500ms grace period for breathing gaps. Returns `{ state, amplitudeData, elapsedSeconds, error, start, stop, reset, getElapsed }`. The `start()` function returns a boolean indicating success/failure. Double-start is guarded.
+
+### Challenge config (`lib/challenge-config.ts`)
+
+Constants: `CHALLENGE_HOURS` (9 PM–2 AM), `DISCOUNT_TIERS` (30s/60s/60s+), `AMPLITUDE_THRESHOLD` (30/255).
+Helpers: `isWithinChallengeWindow()`, `getEarnedDiscount()`, `formatDuration()`.
+Types: `ChallengeResult`, `DiscountTier`.
+
+### localStorage keys
+
+| Key | Purpose |
+|-----|---------|
+| `zepto-yourun-logged-in` | Phone gate bypass (LoginGate) |
+| `zepto-magic-moment-mic-shown` | Mic permission modal (show once, set on confirm) |
+| `zepto-magic-moment-result` | Last challenge result JSON |
+| `zepto-magic-moment-dev-override` | Skip time window check (settings toggle) |
+
+## Styling
+
+Tailwind v4 with CSS-based `@theme` in `app/globals.css`. All brand tokens prefixed `zepto-` (e.g., `bg-zepto-accent`, `bg-zepto-purple`, `rounded-tile`, `rounded-pill`). Custom animations: `animate-stamp-in`, `animate-read-fade-in`, `animate-pulse-glow`, `animate-countdown-pop`, `animate-tier-unlock`.
+
+Light mode only — dark mode is force-locked in CSS.
+
+## Voice Rules (load-bearing for any copy changes)
 
 - Fond, not analytical
 - Specific, not generic
 - Permission-earning before personality-declaring
-- No surveillance read — "you made this," never "we know you"
-- No metro-coded English insider voice
-- No emoji in default product / transactional copy
-- ALL CAPS reserved for primary product CTAs (`ADD`, `SHARE YOUR RUN`)
+- "You made this," never "we know you"
+- No surveillance read, no metro-coded English insider voice
+- No emoji in default product/transactional copy
+- ALL CAPS reserved for primary product CTAs only (`START CHALLENGE`, `SHARE YOUR MAGIC MOMENT`)
 
-## File Structure
+## Design constraints (per PRD1)
 
-```
-zepto-yourun/
-├── app/
-│   ├── layout.tsx              # Root: fonts, providers
-│   ├── page.tsx                # Mock Zepto home with Your Run tile
-│   ├── globals.css             # Tailwind v4 + Zepto brand tokens
-│   ├── actions/
-│   │   └── orders.ts           # simulateOrder, resetRun Server Actions
-│   └── settings/
-│       └── page.tsx            # Pause, Reset, "what we don't do"
-├── components/
-│   ├── ui/                     # Button, Card, Dialog (inlined shadcn-equiv)
-│   ├── run/
-│   │   ├── RunTile.tsx
-│   │   ├── Tally.tsx
-│   │   ├── ReadLine.tsx
-│   │   ├── ShareCard.tsx
-│   │   └── PrivacyModal.tsx
-│   ├── simulator/
-│   │   └── OrderSimulator.tsx
-│   └── zepto/
-│       └── MockHomeFrame.tsx
-├── lib/
-│   ├── supabase.ts             # Browser client
-│   ├── supabase-server.ts      # Server client (Server Actions)
-│   ├── read-engine.ts          # Rule library scoring
-│   └── utils.ts                # cn helper + date / category helpers
-├── data/
-│   ├── read-templates.json     # 15 curated templates
-│   └── sku-catalog.json        # SKUs for simulator
-├── supabase/
-│   └── schema.sql              # Schema + seed (paste into Supabase SQL editor)
-└── .env.local                  # Secrets (gitignored)
-```
+- No payments, email, push notifications, or streaks
+- No real Zepto wordmark or proprietary assets
+- `localStorage` for all state (no backend)
+- `html-to-image` for client-side PNG card export (9:16 and 1:1 aspect ratios)
+- 9 PM–2 AM time window with dev override in settings
+- Amplitude detection only — no audio recording or storage
+
+## Legacy code (unused but present)
+
+These files exist from the original "Your Run" accumulator mechanic but are not imported by any current code:
+- `lib/supabase.ts`, `lib/supabase-server.ts` — Supabase clients (unused)
+- `lib/utils.ts` — only `cn()` is used; other helpers (`formatTimeBand`, `getWeekday`, `pluralize`, `categoryLabel`) are dead code
+- `supabase/schema.sql` — database schema for deleted order-tracking feature

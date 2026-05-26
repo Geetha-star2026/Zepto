@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Your Run · Zepto",
+  title: "Your Magic Moment · Zepto",
   description:
-    "A buildathon prototype of Your Run — Zepto's in-app accumulator mechanic. Identity from impulse orders, not surveillance.",
+    "A buildathon prototype of Your Magic Moment — Zepto's in-app accumulator mechanic. Identity from impulse orders, not surveillance.",
 };
 
 export const viewport: Viewport = {

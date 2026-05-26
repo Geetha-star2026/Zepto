@@ -3,39 +3,46 @@
 import * as React from "react";
 import { toPng } from "html-to-image";
 import { Download, X } from "lucide-react";
-import { Tally } from "./Tally";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-type Stamp = { id: string; category: string };
+import {
+  formatDuration,
+  getEarnedDiscount,
+  type ChallengeResult,
+} from "@/lib/challenge-config";
+import { Sparkle4, Sparkle4Small, StarPentagram } from "./Sparkles";
 
 type ShareCardProps = {
   open: boolean;
-  read: string;
-  stamps: Stamp[];
+  result: ChallengeResult | null;
   onClose: () => void;
 };
 
 type Aspect = "9:16" | "1:1";
 
-export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
+export function ShareCard({ open, result, onClose }: ShareCardProps) {
   const [aspect, setAspect] = React.useState<Aspect>("9:16");
   const [busy, setBusy] = React.useState(false);
   const cardRef = React.useRef<HTMLDivElement>(null);
 
+  const [downloadError, setDownloadError] = React.useState(false);
+
   const handleDownload = async () => {
     if (!cardRef.current) return;
     setBusy(true);
+    setDownloadError(false);
     try {
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 2,
-        backgroundColor: "#ffffff",
+        backgroundColor: "#2c0a4a",
         cacheBust: true,
       });
       const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = `your-run-${aspect.replace(":", "x")}.png`;
+      a.download = `magic-moment-${aspect.replace(":", "x")}.png`;
       a.click();
+    } catch {
+      setDownloadError(true);
     } finally {
       setBusy(false);
     }
@@ -55,9 +62,9 @@ export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !result) return null;
 
-  const periodAnchor = "Your week so far";
+  const tier = getEarnedDiscount(result.durationSeconds);
 
   return (
     <div
@@ -68,7 +75,7 @@ export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Share Your Run"
+        aria-label="Share Your Magic Moment"
         className="relative w-full max-w-sm bg-white rounded-tile p-5 mx-4 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -82,14 +89,18 @@ export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
         </button>
 
         <div className="flex items-center justify-between mb-4 pr-8">
-          <h2 className="text-base font-semibold text-zepto-text">Share preview</h2>
+          <h2 className="text-base font-semibold text-zepto-text">
+            Share preview
+          </h2>
           <div className="flex bg-zepto-surface rounded-pill border border-zepto-border text-xs">
             <button
               type="button"
               onClick={() => setAspect("9:16")}
               className={cn(
                 "px-3 py-1 rounded-pill transition",
-                aspect === "9:16" ? "bg-zepto-text text-white" : "text-zepto-text-sec"
+                aspect === "9:16"
+                  ? "bg-zepto-text text-white"
+                  : "text-zepto-text-sec"
               )}
             >
               9:16
@@ -99,7 +110,9 @@ export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
               onClick={() => setAspect("1:1")}
               className={cn(
                 "px-3 py-1 rounded-pill transition",
-                aspect === "1:1" ? "bg-zepto-text text-white" : "text-zepto-text-sec"
+                aspect === "1:1"
+                  ? "bg-zepto-text text-white"
+                  : "text-zepto-text-sec"
               )}
             >
               1:1
@@ -112,33 +125,59 @@ export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
             ref={cardRef}
             data-share-card
             className={cn(
-              "bg-gradient-to-br from-white to-zepto-accent-dim border border-zepto-accent-bord rounded-tile p-6 flex flex-col justify-between",
-              aspect === "9:16" ? "w-[270px] h-[480px]" : "w-[360px] h-[360px]"
+              "bg-gradient-to-br from-zepto-purple via-zepto-purple-mid to-zepto-accent rounded-tile p-6 flex flex-col justify-between relative overflow-hidden",
+              aspect === "9:16"
+                ? "w-[270px] h-[480px]"
+                : "w-[360px] h-[360px]"
             )}
             style={{
               fontFamily:
                 "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
             }}
           >
-            <div className="space-y-1">
-              <p className="text-[11px] uppercase tracking-wide text-zepto-text-mute font-medium">
-                {periodAnchor}
+            {/* Decorative sparkles */}
+            <StarPentagram className="absolute top-4 right-4 size-8 text-white/10" />
+            <Sparkle4 className="absolute top-12 left-6 size-3 text-white/15" />
+            <Sparkle4Small className="absolute bottom-16 right-8 size-2.5 text-white/12" />
+
+            {/* Letter display */}
+            <div>
+              <p className="text-[11px] uppercase tracking-wide text-purple-200/70 font-medium">
+                Magic Moment
               </p>
-              <div className="pt-2">
-                <Tally stamps={stamps} />
+              <p
+                className="text-4xl font-black text-white/20 mt-2 tracking-[0.3em]"
+                style={{ letterSpacing: "0.2em" }}
+              >
+                {result.letter.repeat(aspect === "9:16" ? 7 : 9)}
+              </p>
+            </div>
+
+            {/* Main copy */}
+            <div className="flex-1 flex items-center">
+              <div className="space-y-2">
+                <p className="text-xl font-semibold text-white leading-snug">
+                  I said {result.letter} for{" "}
+                  {formatDuration(result.durationSeconds)}
+                  {tier
+                    ? ` and earned ${tier.label}!`
+                    : "!"}
+                </p>
+                {tier && (
+                  <div className="inline-block px-3 py-1 rounded-pill bg-yellow-400/90 text-zepto-purple text-sm font-black">
+                    {tier.label}
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex-1 flex items-center">
-              <p className="text-xl font-semibold text-zepto-text leading-snug">
-                {read}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-zepto-text-sec">
-              <span className="font-medium">your run</span>
-              <span className="text-zepto-text-mute">
-                {new Date().toLocaleDateString("en-IN", {
+            {/* Footer */}
+            <div className="flex items-center justify-between text-xs text-purple-200/60">
+              <span className="font-medium text-white/80">
+                your magic moment
+              </span>
+              <span>
+                {new Date(result.completedAt).toLocaleDateString("en-IN", {
                   month: "short",
                   year: "numeric",
                 })}
@@ -148,12 +187,7 @@ export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
         </div>
 
         <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="flex-1"
-          >
+          <Button variant="ghost" size="sm" onClick={onClose} className="flex-1">
             Close
           </Button>
           <Button
@@ -164,7 +198,7 @@ export function ShareCard({ open, read, stamps, onClose }: ShareCardProps) {
             className="flex-1"
           >
             <Download size={16} className="mr-1.5" />
-            {busy ? "Saving…" : "Download"}
+            {busy ? "Saving..." : downloadError ? "Retry" : "Download"}
           </Button>
         </div>
       </div>

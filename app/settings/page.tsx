@@ -3,8 +3,6 @@ import { ArrowLeft } from "lucide-react";
 import { MockHomeFrame } from "@/components/zepto/MockHomeFrame";
 import { SettingsControls } from "./SettingsControls";
 
-export const dynamic = "force-dynamic";
-
 export default function SettingsPage() {
   return (
     <MockHomeFrame>
@@ -17,9 +15,11 @@ export default function SettingsPage() {
       </Link>
 
       <div className="space-y-1">
-        <h1 className="text-lg font-semibold text-zepto-text">Your Run</h1>
+        <h1 className="text-lg font-semibold text-zepto-text">
+          Your Magic Moment
+        </h1>
         <p className="text-sm text-zepto-text-sec">
-          Pause or reset. Your Run is yours.
+          Settings and controls for the voice challenge.
         </p>
       </div>
 
@@ -31,20 +31,21 @@ export default function SettingsPage() {
         </h2>
         <ul className="text-xs text-zepto-text-sec space-y-1.5 leading-relaxed">
           <li>
+            <span className="font-medium text-zepto-text">
+              No recording.
+            </span>{" "}
+            We detect sound amplitude only. No audio is stored or sent anywhere.
+          </li>
+          <li>
             <span className="font-medium text-zepto-text">No selling.</span>{" "}
-            Your Run never leaves your device unless you tap Share.
+            Your Magic Moment never leaves your device unless you tap Share.
           </li>
           <li>
-            <span className="font-medium text-zepto-text">No surveillance.</span>{" "}
-            We describe patterns you already make. We don&apos;t profile you.
-          </li>
-          <li>
-            <span className="font-medium text-zepto-text">No streaks.</span>{" "}
-            Skip a week, skip a month. Your Run waits.
-          </li>
-          <li>
-            <span className="font-medium text-zepto-text">No notifications.</span>{" "}
-            Your Run appears when you open the app. Never pushes.
+            <span className="font-medium text-zepto-text">
+              No notifications.
+            </span>{" "}
+            The challenge appears when you open the app during 9 PM - 2 AM.
+            Never pushes.
           </li>
         </ul>
       </section>
