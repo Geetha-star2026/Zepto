@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Minus, Plus, Trash2, Zap } from "lucide-react";
 import { useCart } from "@/lib/use-cart";
+import { fireDiscountApplied } from "@/lib/use-confetti";
 import type { ChallengeResult } from "@/lib/challenge-config";
 
 const RESULT_KEY = "zepto-magic-moment-result";
@@ -38,7 +39,7 @@ export function CartPage() {
   const handleApplyDiscount = useCallback(() => {
     localStorage.setItem(APPLIED_KEY, "true");
     setDiscountApplied(true);
-    // confetti wired in Task 6
+    fireDiscountApplied();
   }, []);
 
   const handlePlaceOrder = useCallback(() => {
