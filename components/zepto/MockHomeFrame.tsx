@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { Search, ShoppingCart, ChevronDown, User } from "lucide-react";
 import { LoginGate } from "./LoginGate";
+import { useCart } from "@/lib/use-cart";
 
 const CATEGORY_TABS = [
   { id: "all", label: "All", icon: "🏠" },
@@ -15,6 +17,8 @@ const CATEGORY_TABS = [
 ];
 
 export function MockHomeFrame({ children }: { children: React.ReactNode }) {
+  const { totalItems } = useCart();
+
   return (
     <LoginGate>
       <div className="min-h-screen bg-zepto-surface pb-20">
@@ -46,19 +50,18 @@ export function MockHomeFrame({ children }: { children: React.ReactNode }) {
                   Login
                 </span>
               </button>
-              <button
-                type="button"
-                className="flex items-center gap-1.5 text-purple-100 hover:text-white transition relative"
-                aria-label="Cart"
+              <Link
+                href="/cart"
+                className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white/20 text-white"
+                aria-label={`Cart, ${totalItems} item${totalItems !== 1 ? "s" : ""}`}
               >
-                <ShoppingCart size={18} />
-                <span className="text-xs font-medium hidden sm:inline">
-                  Cart
-                </span>
-                <span className="absolute -top-1 -right-1 sm:-right-2 size-4 bg-yellow-400 text-zepto-purple text-[9px] font-bold rounded-full flex items-center justify-center">
-                  2
-                </span>
-              </button>
+                <ShoppingCart size={16} />
+                {totalItems > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-yellow-400 text-zepto-purple text-[9px] font-black flex items-center justify-center">
+                    {totalItems > 9 ? "9+" : totalItems}
+                  </span>
+                )}
+              </Link>
             </div>
           </div>
 
