@@ -20,8 +20,11 @@ function readCart(): CartItem[] {
   }
 }
 
+const CART_UPDATED = "zepto-cart-updated";
+
 function writeCart(items: CartItem[]): void {
   localStorage.setItem(CART_KEY, JSON.stringify(items));
+  window.dispatchEvent(new CustomEvent(CART_UPDATED));
 }
 
 export function useCart() {
@@ -29,6 +32,9 @@ export function useCart() {
 
   useEffect(() => {
     setItems(readCart());
+    const sync = () => setItems(readCart());
+    window.addEventListener(CART_UPDATED, sync);
+    return () => window.removeEventListener(CART_UPDATED, sync);
   }, []);
 
   const persist = useCallback((next: CartItem[]) => {
