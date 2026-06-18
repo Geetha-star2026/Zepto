@@ -170,9 +170,10 @@ export function CartPage() {
                 <button
                   type="button"
                   onClick={handleApplyDiscount}
-                  className="px-3 py-1.5 rounded-lg bg-yellow-400 text-zepto-purple text-xs font-black uppercase tracking-wide active:scale-95 transition"
+                  disabled={items.length === 0}
+                  className="px-3 py-1.5 rounded-lg bg-yellow-400 text-zepto-purple text-xs font-black uppercase tracking-wide active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Apply
+                  {items.length === 0 ? "Add items first" : "Apply"}
                 </button>
               </div>
             ) : (
