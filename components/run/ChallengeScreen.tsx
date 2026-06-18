@@ -4,8 +4,10 @@ import * as React from "react";
 import { useAudioDetector } from "@/lib/use-audio-detector";
 import {
   getEarnedDiscount,
+  DISCOUNT_TIERS,
   type ChallengeResult,
 } from "@/lib/challenge-config";
+import { fireTierBurst } from "@/lib/use-confetti";
 import { LetterPicker } from "./LetterPicker";
 import { AudioVisualizer } from "./AudioVisualizer";
 import { TierProgress } from "./TierProgress";
@@ -32,6 +34,24 @@ export function ChallengeScreen({ onComplete, onCancel }: ChallengeScreenProps) 
       if (countdownRef.current) clearInterval(countdownRef.current);
     };
   }, []);
+
+  const prevElapsedRef = React.useRef(0);
+
+  React.useEffect(() => {
+    if (stage !== "recording") return;
+    const prev = prevElapsedRef.current;
+    const curr = audio.elapsedSeconds;
+
+    const tierCrossed = DISCOUNT_TIERS.find(
+      (t) => curr >= t.seconds && prev < t.seconds
+    );
+
+    if (tierCrossed) {
+      fireTierBurst();
+    }
+
+    prevElapsedRef.current = curr;
+  }, [audio.elapsedSeconds, stage]);
 
   const startChallenge = React.useCallback(async () => {
     if (!letter) return;

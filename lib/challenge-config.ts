@@ -20,10 +20,9 @@ export type ChallengeResult = {
   completedAt: string;
 };
 
-export function isWithinChallengeWindow(devOverride?: boolean): boolean {
-  if (devOverride) return true;
-  const hour = new Date().getHours();
-  return hour >= CHALLENGE_HOURS.start || hour < CHALLENGE_HOURS.end;
+// CHALLENGE_HOURS kept for reference; time restriction removed — all day
+export function isWithinChallengeWindow(_devOverride?: boolean): boolean {
+  return true;
 }
 
 export function getEarnedDiscount(seconds: number): DiscountTier | null {

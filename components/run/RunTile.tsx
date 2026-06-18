@@ -131,7 +131,7 @@ export function RunTile() {
                   disabled={!available}
                   className="px-8 py-3 rounded-xl bg-white text-zepto-purple text-sm font-bold uppercase tracking-wide shadow-lg hover:bg-purple-50 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  {available ? "START CHALLENGE" : "COME BACK AT 9 PM"}
+                  {available ? "START CHALLENGE" : "UNAVAILABLE"}
                 </button>
               </div>
             </>
